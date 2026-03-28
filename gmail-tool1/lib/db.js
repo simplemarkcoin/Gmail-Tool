@@ -98,6 +98,13 @@ export const db = {
   
   // Get all users (for debugging)
   async getAll() {
-    return await sql`SELECT * FROM users ORDER BY created_at DESC`;
+    try {
+      const result = await sql`SELECT * FROM users ORDER BY created_at DESC`;
+      return Array.isArray(result) ? result : [];
+    } catch (e) {
+      // Neon driver returns null for empty tables — treat as empty
+      if (e?.message?.includes("null") || e?.message?.includes("map")) return [];
+      throw e;
+    }
   }
 };
